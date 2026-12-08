@@ -132,11 +132,11 @@ export async function renderToBuffer(state: RenderState): Promise<Buffer> {
     await page.evaluate(() => document.fonts.ready);
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     // tunggu gambar (mis. slide Pinterest) benar-benar termuat sebelum screenshot
-    await page.evaluate(async () => {
+    await page.evaluate(`(async () => {
       const imgs = Array.from(document.images);
       await Promise.all(imgs.map((img) => {
         if (img.complete && img.naturalWidth > 0) return;
-        return new Promise<void>((resolve) => {
+        return new Promise((resolve) => {
           const done = () => resolve();
           img.addEventListener('load', done, { once: true });
           img.addEventListener('error', done, { once: true });
@@ -144,7 +144,7 @@ export async function renderToBuffer(state: RenderState): Promise<Buffer> {
         });
       }));
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    });
+    })()`);
 
     const el = await page.$('.mfsp');
     if (!el) throw new Error('node .mfsp tidak ditemukan setelah render');
