@@ -179,3 +179,52 @@
   color: rgba(255,255,255,.92); background: rgba(23,63,58,.62);
   padding: 3px 9px; border-radius: 999px; letter-spacing: .5px; pointer-events: none;
 }
+
+/* =========================
+   TEMPLATE: PINTEREST (slide foto + watermark sumber)
+   Referensi visual: experiments/instagram-picture/
+   ========================= */
+.mfsp .tpl-pinterest{ background:#1f1a16; overflow:hidden; }
+.mfsp .tpl-pinterest .pin-bg{
+  position:absolute; inset:-24px; width:calc(100% + 48px); height:calc(100% + 48px);
+  object-fit:cover; object-position:center; display:block;
+  filter: blur(18px) saturate(1.05) brightness(.78);
+  transform: scale(1.04);
+}
+.mfsp .tpl-pinterest .pin-photo{
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:contain; object-position:center; display:block;
+  filter: drop-shadow(0 8px 24px rgba(0,0,0,.28));
+}
+.mfsp .tpl-pinterest .pin-shade{
+  position:absolute; inset:0;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.10) 0%, rgba(0,0,0,0) 24%, rgba(0,0,0,0) 58%, rgba(0,0,0,.46) 100%);
+}
+.mfsp .tpl-pinterest .pin-credit{
+  position:absolute; left:28px; bottom:28px; max-width:calc(100% - 56px);
+  display:flex; align-items:center; gap:10px;
+  padding:9px 18px 9px 10px; border-radius:99px; color:#fff;
+  font:700 19px/1 "Baloo 2","Quicksand",ui-rounded,system-ui,sans-serif;
+  background:rgba(20,20,20,.55);
+  box-shadow:0 6px 18px rgba(0,0,0,.18);
+}
+.mfsp .tpl-pinterest .pin-logo{
+  flex:none; width:34px; height:34px; border-radius:50%; background:#e60023;
+  display:grid; place-items:center;
+  font:800 23px/1 Georgia,"Times New Roman",serif; color:#fff;
+}
+.mfsp .tpl-pinterest .pin-url{
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0;
+}
+.mfsp .tpl-pinterest .pin-code{
+  position:absolute; right:28px; bottom:34px;
+  font:700 14px/1 "Quicksand",ui-rounded,system-ui,sans-serif;
+  color:rgba(255,255,255,.92); text-shadow:0 1px 8px rgba(0,0,0,.35);
+}
+.mfsp .tpl-pinterest .pin-brand{
+  position:absolute; left:28px; top:24px;
+  font:800 16px/1 "Baloo 2","Quicksand",ui-rounded,system-ui,sans-serif;
+  color:rgba(255,255,255,.94); text-shadow:0 1px 10px rgba(0,0,0,.28);
+  letter-spacing:.01em;
+}

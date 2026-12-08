@@ -14,16 +14,53 @@ export interface SlideRow {
   custom_config: Record<string, unknown> | null;
 }
 
-function slidesOf(row: SlideRow): string[] | null {
+export type SlideItem =
+  | { type: 'text'; text: string }
+  | { type: 'pinterest'; url: string; imageUrl: string; label: string };
+
+function textSlidesOf(row: SlideRow): string[] {
   const raw = row.custom_config?.slides;
-  if (!Array.isArray(raw)) return null;
-  const slides = raw.filter((s): s is string => typeof s === 'string' && s.trim() !== '');
-  return slides.length > 1 ? slides : null;
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((s): s is string => typeof s === 'string' && s.trim() !== '');
 }
 
-/** jumlah slide nyata — dari panjang array, bukan dari slide_count tersimpan */
+function isPinimg(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && /(^|\.)pinimg\.com$/i.test(u.hostname) && /\.(png|jpe?g|webp|gif)(\?|$)/i.test(u.pathname);
+  } catch {
+    return false;
+  }
+}
+
+function normalizeLabel(label: unknown): string {
+  return typeof label === 'string' ? label.trim().slice(0, 60) : '';
+}
+
+function slideItemsOf(row: SlideRow): SlideItem[] | null {
+  const raw = row.custom_config?.slide_items;
+  if (!Array.isArray(raw) || raw.length === 0) return null;
+  const items: SlideItem[] = [];
+  for (const it of raw) {
+    if (!it || typeof it !== 'object') continue;
+    const o = it as Record<string, unknown>;
+    if (o.type === 'text' && typeof o.text === 'string' && o.text.trim()) {
+      items.push({ type: 'text', text: o.text.trim() });
+    } else if (o.type === 'pinterest' && typeof o.imageUrl === 'string' && isPinimg(o.imageUrl)) {
+      const label = normalizeLabel(o.label) || 'Pinterest';
+      const url = typeof o.url === 'string' ? o.url : '';
+      items.push({ type: 'pinterest', url, imageUrl: o.imageUrl, label });
+    }
+  }
+  return items.length > 0 ? items : null;
+}
+
+/** jumlah slide nyata — dari slide_items (baru) lalu slides (lama) */
 export function slideCountOf(row: SlideRow): number {
-  return slidesOf(row)?.length ?? 1;
+  const items = slideItemsOf(row);
+  if (items) return items.length;
+  const texts = textSlidesOf(row);
+  return texts.length > 1 ? texts.length : 1;
 }
 
 /** URL semua slide untuk publish: pakai `custom_config.image_urls` bila ada,
@@ -44,15 +81,31 @@ export function buildSlideStates(row: SlideRow): RenderState[] {
   const decors = ((cfg.decors as string[] | undefined) ?? []).slice(0, MAX_DECORS);
   const from = typeof cfg.from === 'string' ? cfg.from : '';
   const to = typeof cfg.to === 'string' ? cfg.to : '';
-  const slides = slidesOf(row);
-  const texts = slides ?? [row.content];
+  const items = slideItemsOf(row);
+  const texts = textSlidesOf(row);
+  const effective: SlideItem[] = items ?? (texts.length > 1 ? texts.map((t) => ({ type: 'text' as const, text: t })) : [{ type: 'text' as const, text: row.content }]);
+  const multi = effective.length > 1;
 
-  return texts.map((text, i) => ({
-    template: row.template as RenderState['template'],
-    content: composeFess(text, from, to),
-    code: row.submission_code,
-    decors: decors as RenderState['decors'],
-    bg: row.bg_preset,
-    ...(slides ? { slide: { index: i + 1, total: slides.length } } : {}),
-  }));
+  return effective.map((item, i) => {
+    const slide = multi ? { index: i + 1, total: effective.length } : undefined;
+    if (item.type === 'pinterest') {
+      return {
+        template: row.template as RenderState['template'],
+        content: '',
+        code: row.submission_code,
+        decors: decors as RenderState['decors'],
+        bg: row.bg_preset,
+        ...(slide ? { slide } : {}),
+        pinterest: { imageSrc: item.imageUrl, label: item.label },
+      };
+    }
+    return {
+      template: row.template as RenderState['template'],
+      content: composeFess(item.text, from, to),
+      code: row.submission_code,
+      decors: decors as RenderState['decors'],
+      bg: row.bg_preset,
+      ...(slide ? { slide } : {}),
+    };
+  });
 }

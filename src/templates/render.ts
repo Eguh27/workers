@@ -30,6 +30,8 @@ export interface RenderState {
   bg?: string | null;
   /** penanda posisi slide (mis. 1/3); tidak tampil bila fess satu slide */
   slide?: { index: number; total: number };
+  /** slide gambar Pinterest (bila ada, render frame foto + watermark) */
+  pinterest?: { imageSrc: string; label: string };
 }
 
 export const DESIGN_W = 540;
@@ -223,6 +225,69 @@ function applyDecors(frame: HTMLElement, state: RenderState): void {
   }
 }
 
+/* ---------- slide foto Pinterest (referensi experiments/instagram-picture) ---------- */
+function buildPinterestFrame(state: RenderState): HTMLElement {
+  const wrap = document.createElement('div');
+  wrap.className = 'mfsp';
+  const frame = document.createElement('div');
+  frame.className = 'frame tpl-pinterest';
+
+  const src = state.pinterest?.imageSrc ?? '';
+
+  // background: gambar sama, fill/cover + blur (biar ruang kosong tidak polos)
+  const bg = document.createElement('img');
+  bg.className = 'pin-bg';
+  bg.alt = '';
+  bg.setAttribute('aria-hidden', 'true');
+  bg.decoding = 'async';
+  bg.loading = 'eager';
+  bg.referrerPolicy = 'no-referrer';
+  bg.src = src;
+  frame.appendChild(bg);
+
+  // foto utama: contain (utuh, tidak kepotong)
+  const img = document.createElement('img');
+  img.className = 'pin-photo';
+  img.alt = 'Gambar dari Pinterest';
+  img.decoding = 'async';
+  img.loading = 'eager';
+  img.referrerPolicy = 'no-referrer';
+  img.src = src;
+  frame.appendChild(img);
+
+  // overlay halus supaya badge terbaca
+  const shade = document.createElement('div');
+  shade.className = 'pin-shade';
+  frame.appendChild(shade);
+
+  const credit = document.createElement('div');
+  credit.className = 'pin-credit';
+  const logo = document.createElement('span');
+  logo.className = 'pin-logo';
+  logo.setAttribute('aria-hidden', 'true');
+  logo.textContent = 'P';
+  const label = document.createElement('span');
+  label.className = 'pin-url';
+  label.textContent = state.pinterest?.label || 'Pinterest';
+  credit.appendChild(logo);
+  credit.appendChild(label);
+  frame.appendChild(credit);
+
+  const code = document.createElement('div');
+  code.className = 'pin-code';
+  code.textContent = '#' + state.code;
+  frame.appendChild(code);
+
+  const brand = document.createElement('div');
+  brand.className = 'pin-brand';
+  brand.textContent = '@umpomenfess';
+  frame.appendChild(brand);
+
+  if (state.slide) applySlideMarker(frame, state.slide);
+  wrap.appendChild(frame);
+  return wrap;
+}
+
 /* =========================================================
    RENDER UTAMA
 ========================================================= */
@@ -263,6 +328,8 @@ function attachStickers(frame: HTMLElement): void {
 
 /** Bangun node template (div.mfsp > div.frame) lengkap dengan teks & printilan. */
 export function buildNode(state: RenderState): HTMLElement {
+  if (state.pinterest?.imageSrc) return buildPinterestFrame(state);
+
   const tpl = resolveTpl(state.template);
   const wrap = document.createElement('div');
   wrap.className = 'mfsp';

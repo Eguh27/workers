@@ -131,6 +131,20 @@ export async function renderToBuffer(state: RenderState): Promise<Buffer> {
     // tunggu font Google + emoji selesai dimuat, lalu dua frame agar layout settle
     await page.evaluate(() => document.fonts.ready);
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    // tunggu gambar (mis. slide Pinterest) benar-benar termuat sebelum screenshot
+    await page.evaluate(async () => {
+      const imgs = Array.from(document.images);
+      await Promise.all(imgs.map((img) => {
+        if (img.complete && img.naturalWidth > 0) return;
+        return new Promise<void>((resolve) => {
+          const done = () => resolve();
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', done, { once: true });
+          setTimeout(done, 8000);
+        });
+      }));
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    });
 
     const el = await page.$('.mfsp');
     if (!el) throw new Error('node .mfsp tidak ditemukan setelah render');

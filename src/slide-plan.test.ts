@@ -80,3 +80,21 @@ test('slideUrlsOf: pakai image_urls bila ada, jatuh ke image_url, error bila dua
   assert.deepEqual(slideUrlsOf({ image_url: 'u1', custom_config: null }), ['u1']);
   assert.throws(() => slideUrlsOf({ image_url: null, custom_config: { image_urls: [] } }), /belum dirender/);
 });
+
+test('buildSlideStates mendukung slide_items pinterest campuran', () => {
+  const row = { ...base, content: 'teksnya', custom_config: {
+    from: 'a', to: 'b',
+    slide_items: [
+      { type: 'text', text: 'teksnya' },
+      { type: 'pinterest', imageUrl: 'https://i.pinimg.com/736x/aa/bb.jpg', label: 'pin.it/AbC123x', url: 'https://pin.it/AbC123x' },
+    ],
+    slides: ['teksnya'],
+  } };
+  const states = buildSlideStates(row);
+  assert.equal(states.length, 2);
+  assert.equal(states[0].pinterest, undefined);
+  assert.equal(states[0].content, 'from: a\nto: b\n\nteksnya');
+  assert.equal(states[1].pinterest?.imageSrc, 'https://i.pinimg.com/736x/aa/bb.jpg');
+  assert.equal(states[1].pinterest?.label, 'pin.it/AbC123x');
+  assert.equal(states[1].slide?.index, 2);
+});
