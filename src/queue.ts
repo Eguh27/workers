@@ -37,7 +37,7 @@ export interface Job {
   image_url: string | null;
   bg_preset: string | null;
   custom_config:
-    | { decors?: string[]; from?: string; to?: string; slides?: string[]; slide_count?: number; image_urls?: string[] }
+    | { decors?: string[]; from?: string; to?: string; slides?: string[]; slide_count?: number; image_urls?: string[]; slide_items?: unknown[] }
     | null;
   publish_attempts: number;
   /** jumlah slide nyata, dihitung dari custom_config.slides (bukan slide_count) */

@@ -15,7 +15,7 @@ import { fatal, log, summaryLine, writeSummary } from './log';
 import { claimJob, requeueOrFail, sweepStaleClaims, type Job } from './queue';
 import { MAX_RENDER_PER_RUN, STALE_RENDER_MS } from './render-budget';
 import { renderFessImage, shutdownRenderer } from './render';
-import { buildSlideStates } from './slide-plan';
+import { buildSlideStates, postRenderStatusFor } from './slide-plan';
 
 /* .env lokal hanya pelengkap; secrets Actions sudah ada di process.env. */
 loadLocalEnv(new URL('../.env', import.meta.url));
@@ -34,19 +34,21 @@ function renderJob(job: Job): Promise<string[]> {
 }
 
 /** Simpan hasil render. `last_error` dibersihkan supaya kegagalan render
- *  sebelumnya tidak terbaca sebagai masalah pada row yang sudah siap tayang. */
+ *  sebelumnya tidak terbaca sebagai masalah pada row yang sudah siap tayang.
+ *  Kiriman bergambar Pinterest ditahan ke `pending_image_review`. */
 async function markRendered(db: Client, job: Job, imageUrls: string[]): Promise<void> {
+  const nextStatus = postRenderStatusFor(job);
   // image_url tetap diisi slide pertama supaya papan & CMS manual tidak berubah;
   // array lengkap masuk custom_config untuk publish carousel.
   await db.query(
     `UPDATE menfess
         SET image_url = $1, custom_config = custom_config || $2::jsonb,
-            status = 'rendered', last_error = NULL, updated_at = now()
-      WHERE id = $3`,
-    [imageUrls[0], JSON.stringify({ image_urls: imageUrls, slide_count: imageUrls.length }), job.id],
+            status = $3, last_error = NULL, updated_at = now()
+      WHERE id = $4`,
+    [imageUrls[0], JSON.stringify({ image_urls: imageUrls, slide_count: imageUrls.length }), nextStatus, job.id],
   );
-  log(`${job.submission_code} dirender ✓ ${imageUrls.length} slide`);
-  summaryLine(`🖼️ ${job.submission_code} → rendered (${imageUrls.length} slide)`);
+  log(`${job.submission_code} dirender ✓ ${imageUrls.length} slide → ${nextStatus}`);
+  summaryLine(`🖼️ ${job.submission_code} → ${nextStatus} (${imageUrls.length} slide)`);
 }
 
 /** Inti satu run: sapuan dulu (row milik run mati kembali ke `queued`), lalu

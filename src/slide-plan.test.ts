@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSlideStates, slideCountOf, slideUrlsOf } from './slide-plan';
+import { buildSlideStates, hasPinterestImageSlide, postRenderStatusFor, slideCountOf, slideUrlsOf } from './slide-plan';
 import { MAX_DECORS } from './templates';
 
 const base = {
@@ -97,4 +97,18 @@ test('buildSlideStates mendukung slide_items pinterest campuran', () => {
   assert.equal(states[1].pinterest?.imageSrc, 'https://i.pinimg.com/736x/aa/bb.jpg');
   assert.equal(states[1].pinterest?.label, 'pin.it/AbC123x');
   assert.equal(states[1].slide?.index, 2);
+});
+
+test('postRenderStatusFor menahan post dengan slide pinterest ke pending_image_review dan meloloskan teks-only', () => {
+  assert.equal(hasPinterestImageSlide(base.custom_config), false);
+  assert.equal(postRenderStatusFor(base), 'rendered');
+  assert.equal(postRenderStatusFor({ custom_config: { slides: ['satu', 'dua'] } }), 'rendered');
+  assert.equal(postRenderStatusFor({
+    custom_config: {
+      slide_items: [
+        { type: 'text', text: 'teksnya' },
+        { type: 'pinterest', imageUrl: 'https://i.pinimg.com/736x/aa/bb.jpg', label: 'pin.it/AbC123x', url: 'https://pin.it/AbC123x' },
+      ],
+    },
+  }), 'pending_image_review');
 });

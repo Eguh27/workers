@@ -63,6 +63,25 @@ export function slideCountOf(row: SlideRow): number {
   return texts.length > 1 ? texts.length : 1;
 }
 
+/** True bila `custom_config.slide_items` mengandung minimal 1 gambar Pinterest valid. */
+export function hasPinterestImageSlide(customConfig: unknown): boolean {
+  if (!customConfig || typeof customConfig !== 'object' || Array.isArray(customConfig)) return false;
+  const raw = (customConfig as Record<string, unknown>).slide_items;
+  if (!Array.isArray(raw) || raw.length === 0) return false;
+  return raw.some((it) => {
+    if (!it || typeof it !== 'object') return false;
+    const o = it as Record<string, unknown>;
+    return o.type === 'pinterest' && typeof o.imageUrl === 'string' && isPinimg(o.imageUrl);
+  });
+}
+
+/** Status tujuan setelah render berhasil: kiriman gambar Pinterest ditahan untuk review manual. */
+export function postRenderStatusFor(row: {
+  custom_config: Record<string, unknown> | null;
+}): 'rendered' | 'pending_image_review' {
+  return hasPinterestImageSlide(row.custom_config) ? 'pending_image_review' : 'rendered';
+}
+
 /** URL semua slide untuk publish: pakai `custom_config.image_urls` bila ada,
  *  selain itu `image_url` tunggal. Slide yang hilang = error jelas, bukan
  *  carousel setengah jadi yang baru terlihat setelah publish. */
