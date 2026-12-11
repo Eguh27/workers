@@ -202,23 +202,22 @@
     linear-gradient(180deg, rgba(0,0,0,.10) 0%, rgba(0,0,0,0) 24%, rgba(0,0,0,0) 58%, rgba(0,0,0,.46) 100%);
 }
 .mfsp .tpl-pinterest .pin-credit{
-  position:absolute; left:28px; bottom:28px; max-width:calc(100% - 56px);
-  display:flex; align-items:center; gap:10px;
-  padding:9px 18px 9px 10px; border-radius:99px; color:#fff;
+  position:absolute; left:28px; bottom:28px; max-width:calc(100% - 110px);
+  display:flex; align-items:center; gap:8px;
+  padding:9px 16px 9px 14px; border-radius:99px; color:#fff;
   font:700 19px/1 "Baloo 2","Quicksand",ui-rounded,system-ui,sans-serif;
   background:rgba(20,20,20,.55);
   box-shadow:0 6px 18px rgba(0,0,0,.18);
 }
 .mfsp .tpl-pinterest .pin-logo{
-  flex:none; width:34px; height:34px; border-radius:50%; background:#e60023;
-  display:grid; place-items:center;
-  font:800 23px/1 Georgia,"Times New Roman",serif; color:#fff;
+  flex:none; display:grid; place-items:center; color:#fff;
 }
+.mfsp .tpl-pinterest .pin-logo svg{ width:18px; height:18px; display:block; filter: drop-shadow(0 1px 6px rgba(0,0,0,.35)); }
 .mfsp .tpl-pinterest .pin-url{
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0;
 }
 .mfsp .tpl-pinterest .pin-code{
-  position:absolute; right:28px; bottom:34px;
+  position:absolute; right:28px; top:26px;
   font:700 14px/1 "Quicksand",ui-rounded,system-ui,sans-serif;
   color:rgba(255,255,255,.92); text-shadow:0 1px 8px rgba(0,0,0,.35);
 }
