@@ -6,6 +6,7 @@
    peringatan (tidak crash). Dipanggil sekali di `main()`.
 ========================================================= */
 import { log } from './log';
+import { DEFAULT_CAROUSEL_RESERVE, EFFECTIVE_PUBLISH_CEILING, parseReserveQuota } from './quota';
 
 /** Clamp nilai integer ke rentang, default jika parse gagal. */
 function clampInt(raw: string | undefined, def: number, min: number, max: number): number {
@@ -22,9 +23,29 @@ function clampInt(raw: string | undefined, def: number, min: number, max: number
   return n;
 }
 
+/** Baca CAROUSEL_RESERVE_QUOTA dengan log peringatan bila format/rentang tidak valid.
+ *  String kosong (dari GitHub Actions `vars.*` yang belum diset) diam-diam memakai default. */
+function readReserveQuota(raw: string | undefined): number {
+  if (raw === undefined || raw.trim() === '') return DEFAULT_CAROUSEL_RESERVE;
+  const trimmed = raw.trim();
+  const parsed = parseReserveQuota(trimmed);
+  if (!/^-?\d+$/.test(trimmed)) {
+    log(`env CAROUSEL_RESERVE_QUOTA tidak valid (bukan angka), pakai default ${parsed}:`, raw);
+  } else {
+    const n = Number.parseInt(trimmed, 10);
+    if (n < 0 || n > EFFECTIVE_PUBLISH_CEILING) {
+      log(`env CAROUSEL_RESERVE_QUOTA di luar rentang [0,${EFFECTIVE_PUBLISH_CEILING}], pakai ${parsed}:`, raw);
+    }
+  }
+  return parsed;
+}
+
 export const LIMITS = {
   /** Batas pemakaian API untuk antrean normal (margin di bawah plafon 50). */
   QUOTA_SOFT_CAP: clampInt(process.env.QUOTA_SOFT_CAP, 45, 1, 50),
+
+  /** Jumlah slot API terakhir yang dicadangkan khusus untuk carousel. */
+  CAROUSEL_RESERVE_QUOTA: readReserveQuota(process.env.CAROUSEL_RESERVE_QUOTA),
 
   /** Slot yang bebas dalam N jam ke depan dihitung sebagai kapasitas. */
   LOOKAHEAD_HOURS: clampInt(process.env.LOOKAHEAD_HOURS, 2, 0, 24),

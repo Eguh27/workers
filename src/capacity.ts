@@ -66,3 +66,30 @@ export function boundCapacity(projected: number, igRemaining: number | null): nu
   if (igRemaining === null) return projected;
   return Math.min(projected, igRemaining);
 }
+
+/** Pilih row yang harus dialihkan ke `waiting_manual` karena jumlah antrean
+ *  melampaui kapasitas.
+ *
+ *  Urutan `rows` diasumsikan sudah FIFO (terlama di awal). Saat kapasitas <= 0
+ *  (Zona Merah), semua row dialihkan. Saat masih ada kapasitas, single post
+ *  digeser lebih dulu supaya carousel tidak tergusur luapan single post;
+ *  carousel hanya ikut digeser jika jumlah carousel sendiri melampaui kapasitas. */
+export function selectOverflowJobs<T>(
+  rows: T[],
+  capacity: number,
+  isCarousel: (row: T) => boolean,
+): T[] {
+  if (capacity <= 0) return [...rows];
+  const excess = rows.length - capacity;
+  if (excess <= 0) return [];
+
+  const singles: T[] = [];
+  const carousels: T[] = [];
+  for (const row of rows) {
+    if (isCarousel(row)) carousels.push(row);
+    else singles.push(row);
+  }
+
+  if (singles.length >= excess) return singles.slice(0, excess);
+  return [...singles, ...carousels.slice(0, excess - singles.length)];
+}

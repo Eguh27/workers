@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "tsx --test src/env.test.ts src/quota.test.ts src/run-budget.test.ts src/stale-claim.test.ts src/transient-error.test.ts src/render-queue.test.ts src/slide-plan.test.ts src/carousel.test.ts",
+    "test": "tsx --test src/env.test.ts src/quota.test.ts src/capacity.test.ts src/run-budget.test.ts src/stale-claim.test.ts src/transient-error.test.ts src/render-queue.test.ts src/slide-plan.test.ts src/carousel.test.ts",
     "typecheck": "tsc --noEmit",
     "render:bundle": "node src/build-render-bundle.mjs",
     "worker": "node src/build-render-bundle.mjs && tsx src/publish.ts",

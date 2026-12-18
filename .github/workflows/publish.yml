@@ -67,3 +67,6 @@ jobs:
           WAITROOM_SECRET: ${{ secrets.WAITROOM_SECRET }}
           WAITROOM_BASE_URL: ${{ secrets.WAITROOM_BASE_URL }}
           WAITROOM_WEBHOOK_URL: ${{ secrets.WAITROOM_WEBHOOK_URL }}
+          # Opsional (Repository/Environment Variable): slot terakhir yang
+          # dikunci khusus untuk carousel. Kosong = bawaan 20.
+          CAROUSEL_RESERVE_QUOTA: ${{ vars.CAROUSEL_RESERVE_QUOTA }}
